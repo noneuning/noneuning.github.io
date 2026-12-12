@@ -129,6 +129,8 @@ p{text-wrap:pretty}
 /* sections */
 .hero{padding-block:36px 44px}
 .block{padding-block:40px;border-top:1px solid var(--line)}
+.confirmed{margin-top:24px;padding:22px 20px;background:var(--receipt);border:1px dashed var(--line)}
+.confirmed h2{margin-top:6px}
 .block p{margin-top:12px}
 
 /* buttons */
@@ -246,6 +248,17 @@ height="0" width="0" style="display:none;visibility:hidden"></iframe></noscript>
   </header>
 
   <main class="wrap">
+    <!-- 0. Shown only after the MailerLite double opt-in click (redirect: /myeongdong?from=ml_confirmed) -->
+    <section id="confirmed" class="confirmed" hidden>
+      <p class="label">Email confirmed</p>
+      <h2>You’re in. The map is on its way.</h2>
+      <p>Your Myeongdong food map and page 21 should land in your inbox in a minute. Can’t wait? Open the map now.</p>
+      <a id="confirmed-map" class="btn" href="https://maps.app.goo.gl/75jnpyKJiwPHpjse6" target="_blank" rel="noopener">
+        <span>Open the food map (41 places)</span><span class="arrow" aria-hidden="true">→</span>
+      </a>
+      <p class="btn-note">Google Maps · Tap Follow to keep the list</p>
+    </section>
+
     <!-- 1. Hero: the order the day runs in (guide p.15) -->
     <section id="guide" class="hero">
       <p class="label">Walked on foot · Seoul guide #4</p>
@@ -383,11 +396,11 @@ height="0" width="0" style="display:none;visibility:hidden"></iframe></noscript>
         <div class="r-total"><span>TOTAL</span><span>$0.00</span></div>
       </div>
       <button type="button" class="btn" id="emailCta"><span>Send me the map</span><span class="arrow" aria-hidden="true">→</span></button>
-      <p class="btn-note">Just your email · Arrives in a minute · No confirm click</p>
+      <p class="btn-note">Just your email · One confirm tap · The map arrives right after</p>
       <div class="form-box" id="emailForm" hidden>
-        <div class="ml-embedded" data-form="MYEONGDONG_FORM_ID"></div>
+        <div class="ml-embedded" data-form="itZoSy"></div>
       </div>
-      <p class="privacy">1 email now, and 1 when we finish the next neighborhood. That’s it. Unsubscribe anytime. We never sell or share your email.</p>
+      <p class="privacy">A confirm email, then the map. Later, 1 email when we finish the next neighborhood. That’s it. Unsubscribe anytime. We never sell or share your email.</p>
     </section>
 
     <!-- 6. Cross-link -->
@@ -428,6 +441,12 @@ height="0" width="0" style="display:none;visibility:hidden"></iframe></noscript>
 
   window.dataLayer = window.dataLayer || [];
   var from = new URLSearchParams(location.search).get('from') || '(none)';
+  // Back from the MailerLite confirm link: thank them, hand over the map, and don't ask for the email again.
+  if (from === 'ml_confirmed') {
+    document.getElementById('confirmed').hidden = false;
+    document.getElementById('email').style.display = 'none';
+    return;
+  }
   var form = document.getElementById('emailForm');
   var cta = document.getElementById('emailCta');
   function openForm() { form.hidden = false; cta.style.display = 'none'; }
