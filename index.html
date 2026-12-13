@@ -30,9 +30,18 @@ window.dataLayer = window.dataLayer || [];
     var v = p.get(k);
     if (v) { data[k] = v; }
   });
+  // No nn_ values in this URL (e.g. the visitor moved here from another page of the site):
+  // reuse the values this browser tab landed with, so later events keep the reel/hook that brought them.
+  var fromUrl = Object.keys(data).length > 0;
+  if (!fromUrl) {
+    try {
+      var saved = JSON.parse(sessionStorage.getItem('nn_params') || '{}');
+      if (saved && typeof saved === 'object') { keys.forEach(function (k) { if (saved[k]) { data[k] = saved[k]; } }); }
+    } catch (e) {}
+  }
 
   try {
-    if (Object.keys(data).length) {
+    if (fromUrl) {
       sessionStorage.setItem('nn_params', JSON.stringify(data));
     } else {
       var saved = sessionStorage.getItem('nn_params');
